@@ -67,8 +67,8 @@ La première version du système comprendra les modules suivants :
 | Produits et catégories | Création, modification, consultation et désactivation. |
 | Fournisseurs | Gestion des fournisseurs et suivi des transactions. |
 | Gestion du stock | Suivi des quantités, mouvements et alertes. |
-| Achats | Création des commandes et gestion des réceptions. |
-| Ventes | Gestion du panier, validation et historique des ventes. |
+| Achats | Création des commandes, suivi de leurs états et gestion des réceptions complètes ou partielles. |
+| Ventes | Gestion du panier, validation, historique et annulation logique des ventes validées par les utilisateurs autorisés. |
 | Paiements | Gestion des paiements en espèces et par carte bancaire. |
 | Factures et clients | Gestion des clients et génération des factures. |
 | Tableau de bord et rapports | Suivi du chiffre d'affaires, des ventes et du stock. |
@@ -119,14 +119,16 @@ Les décisions suivantes définissent les conditions initiales du projet :
 | Nombre de caisses | Une seule caisse |
 | Devise | Dirham marocain (DH) |
 | Langue | Français |
-| Prix de vente | Saisis TTC |
+| Prix d'achat | Saisi en HT |
+| Prix de vente HT standard | Prix d'achat HT majoré de 20 % |
+| Prix de vente TTC standard | Prix de vente HT + TVA |
 | TVA initiale | 20 %, hypothèse à confirmer |
-| Calcul des prix | Calcul automatique du HT et de la TVA à partir du TTC |
-| Gestion des utilisateurs | Administrateur, Gérant et Caissier |
-| Suppression des ventes | Annulation logique uniquement |
+| Remise maximale | 5 % sur le prix de vente TTC standard |
+| Annulation des ventes | Annulation logique uniquement, autorisée au Gérant et à l'Administrateur, avec conservation de l'historique et enregistrement des opérations inverses nécessaires. |
 | Suppression des produits | Désactivation logique si nécessaire |
 | Suppression des catégories | Désactivation logique |
 | Suppression des fournisseurs | Désactivation logique |
+| Réception des achats | Réception complète ou partielle autorisée ; seules les quantités effectivement reçues augmentent le stock. |
 
 ## 9. Évolutivité du projet
 
