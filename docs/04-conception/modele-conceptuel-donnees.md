@@ -1,7 +1,7 @@
 # POS & Inventory Management System
 ## Document de référence — MCD consolidé V1
 
-**Version :** 1.0  
+**Version :** 1.1  
 **Technologies prévues :** C#, WinForms, ADO.NET, SQL Server  
 **Langue de l'application :** Français  
 **Devise :** MAD (DH)
@@ -119,15 +119,33 @@ Une tentative avec un nom d'utilisateur inexistant peut être enregistrée sans 
 | ReferenceProduit | Obligatoire, unique |
 | NomProduit | Obligatoire |
 | Description | Facultatif |
-| PrixAchatHT | Supérieur ou égal à 0 |
+| PrixAchatHT | Strictement positif |
 | PrixVenteHT | Supérieur ou égal à 0 |
 | QuantiteEnStock | Supérieure ou égale à 0 |
 | QuantiteDefectueuse | Supérieure ou égale à 0 |
-| SeuilAlerte | Supérieur ou égal à 0 |
-| DureeGarantieMois | Facultatif |
+| DureeGarantieMois | NULL (sans garantie) ou entier strictement positif |
 | Etat | Actif / Désactivé |
 | CategoryId | Référence vers Categorie |
 | UtilisateurId | Créateur du produit |
+| DateDesactivation | Renseignée si le produit est désactivé |
+| DesactiveParUtilisateurId | Renseigné si le produit est désactivé |
+| MotifDesactivation | Renseigné si le produit est désactivé |
+
+Les trois champs de désactivation sont `NULL` pour un produit actif. La référence n'est pas modifiable après la création.
+
+### 2.8 bis. HistoriqueProduit
+
+| Attribut | Contraintes |
+|---|---|
+| HistoriqueProduitId | Identifiant |
+| DateModification | Obligatoire |
+| ChampModifie | Obligatoire |
+| AncienneValeur | Facultatif |
+| NouvelleValeur | Facultatif |
+| ProductId | Référence vers Produit |
+| UtilisateurId | Auteur de la modification |
+
+Chaque modification, désactivation ou réactivation d'un produit est enregistrée.
 
 ## 2.9. Categorie
 
@@ -150,8 +168,10 @@ Une catégorie ne peut être désactivée tant qu'elle contient des produits act
 | Email | Facultatif |
 | Adresse | Facultatif |
 | DateCreation | Obligatoire |
-| Etat | Obligatoire |
+| Etat | Actif / Désactivé |
 | UtilisateurId | Créateur du fournisseur |
+
+La désactivation est refusée tant qu'une commande est « En préparation », « Commandée » ou « Partiellement reçue ». Un fournisseur désactivé ne peut pas recevoir de nouvelle commande.
 
 ## 2.11. Vente
 
@@ -177,11 +197,17 @@ Une vente anonyme est autorisée, sauf dans les cas où une fiche client est obl
 |---|---|
 | SaleLineId | Identifiant |
 | Quantite | Strictement positive |
-| PrixUnitaireHT | Prix historique |
+| ReferenceProduit | Copie historique, obligatoire |
+| NomProduit | Copie historique, obligatoire |
+| PrixUnitaireHT | Prix historique avant remise |
 | PrixUnitaireTTC | Prix historique avant remise |
 | TauxTVA | Taux appliqué |
-| Remise | Entre 0 et 5 % |
-| DureeGarantieMois | Copie historique, facultative |
+| Remise | Taux entre 0 et 5 % |
+| MontantRemiseTTC | Supérieur ou égal à 0 |
+| MontantHT | Montant de la ligne après remise |
+| MontantTVA | Montant de la ligne après remise |
+| MontantTTC | Montant de la ligne après remise |
+| DureeGarantieMois | Copie historique ; NULL ou strictement positive |
 | DemandeurRemiseId | Facultatif |
 | ApprobateurRemiseId | Facultatif |
 | DateApprobationRemise | Facultatif |
@@ -196,10 +222,15 @@ Les trois champs d'approbation sont obligatoires si la remise est positive et `N
 |---|---|
 | PurchaseId | Identifiant |
 | DateAchat | Obligatoire |
+| DateReceptionPrevue | Obligatoire |
+| NomFournisseur | Copie historique, obligatoire |
 | Statut | Obligatoire |
 | TotalHT | Total initial commandé |
 | DateCloture | Facultatif |
 | ClotureParUtilisateurId | Facultatif |
+| DateAnnulation | Renseignée si la commande est annulée |
+| AnnuleeParUtilisateurId | Renseigné si la commande est annulée |
+| MotifAnnulation | Renseigné si la commande est annulée |
 | SupplierId | Référence vers Fournisseur |
 | UtilisateurId | Créateur de l'achat |
 
@@ -217,6 +248,8 @@ Statuts autorisés :
 | Attribut | Contraintes |
 |---|---|
 | PurchaseLineId | Identifiant |
+| ReferenceProduit | Copie historique, obligatoire |
+| NomProduit | Copie historique, obligatoire |
 | QuantiteCommandee | Strictement positive |
 | PrixUnitaireAchatHT | Prix convenu |
 | PurchaseId | Référence vers Achat |
@@ -253,6 +286,7 @@ La quantité totale reçue ne peut jamais dépasser la quantité commandée.
 | MontantPaye | Strictement positif |
 | ModePaiement | Espèces / Carte |
 | MontantRecu | Facultatif selon le mode |
+| UtilisateurId | Utilisateur responsable de l'encaissement |
 | SaleId | Référence vers Vente |
 
 `MontantRecu` est obligatoire pour les paiements en espèces et `NULL` pour les paiements par carte.
@@ -266,6 +300,13 @@ La quantité totale reçue ne peut jamais dépasser la quantité commandée.
 | DateFacture | Obligatoire |
 | SaleId | Référence vers Vente |
 | ClientId | Facultatif |
+| StatutFacture | Émise / Annulée |
+| NomClient | Copie historique |
+| PrenomClient | Copie historique |
+| TelephoneClient | Copie historique |
+| AdresseClient | Copie historique, facultative |
+
+Pour un client de passage, `ClientId` et les copies du client sont `NULL`.
 
 Chaque vente possède une facture unique.
 
@@ -294,8 +335,9 @@ Origines autorisées :
 - ReceptionAchat
 - RetourGarantie
 - AjustementManuel
+- StockInitial
 
-Une seule référence d'origine peut être renseignée, sauf pour un ajustement manuel où les trois références sont `NULL`.
+Une seule référence d'origine peut être renseignée, sauf pour un ajustement manuel ou un stock initial, où les trois références sont `NULL`.
 
 ## 2.20. RetourGarantie
 
@@ -309,7 +351,8 @@ Une seule référence d'origine peut être renseignée, sauf pour un ajustement 
 | DateEchange | Facultatif |
 | Commentaire | Facultatif |
 | SaleLineId | Référence vers LigneVente |
-| UtilisateurId | Responsable du retour |
+| UtilisateurId | Gérant ou Administrateur ayant autorisé le retour |
+| EchangeParUtilisateurId | Renseigné lorsque l'échange est effectué |
 
 Statuts :
 
@@ -353,6 +396,10 @@ Une personne peut être à la fois client et utilisateur.
 | Appartenance à une catégorie | Categorie (0,N) | Produit (1,1) |
 | Création d'un produit | Utilisateur (0,N) | Produit (1,1) |
 | Création d'un fournisseur | Utilisateur (0,N) | Fournisseur (1,1) |
+| Catégories fournies | Fournisseur (0,N) | Categorie (0,N) |
+| Historique d'un produit | Produit (0,N) | HistoriqueProduit (1,1) |
+| Auteur d'une modification | Utilisateur (0,N) | HistoriqueProduit (1,1) |
+| Désactivation d'un produit | Utilisateur (0,N) | Produit (0,1) |
 
 La relation directe Fournisseur–Produit est supprimée. Elle est déduite des achats et des lignes d'achat.
 
@@ -367,12 +414,16 @@ La relation directe Fournisseur–Produit est supprimée. Elle est déduite des 
 | Générer une facture | Vente (1,1) | Facture (1,1) |
 | Facture d'un client | Client (0,N) | Facture (0,1) |
 | Avoir un paiement | Vente (1,1) | Paiement (1,1) |
+| Encaisser un paiement | Utilisateur (0,N) | Paiement (1,1) |
+| Annuler une vente | Utilisateur (0,N) | Vente (0,1) |
 
 ## 3.5. Achats et réceptions
 
 | Association | Première entité | Deuxième entité |
 |---|---|---|
 | Effectuer un achat | Utilisateur (0,N) | Achat (1,1) |
+| Clôturer un achat | Utilisateur (0,N) | Achat (0,1) |
+| Annuler un achat | Utilisateur (0,N) | Achat (0,1) |
 | Concerner un fournisseur | Fournisseur (0,N) | Achat (1,1) |
 | Contenir des lignes | Achat (1,N) | LigneAchat (1,1) |
 | Concerner un produit | Produit (0,N) | LigneAchat (1,1) |
@@ -392,6 +443,7 @@ La relation directe Fournisseur–Produit est supprimée. Elle est déduite des 
 | Mouvement lié à un retour | RetourGarantie (0,N) | MouvementStock (0,1) |
 | Concerner une ligne vendue | LigneVente (0,N) | RetourGarantie (1,1) |
 | Traiter un retour | Utilisateur (0,N) | RetourGarantie (1,1) |
+| Effectuer un échange | Utilisateur (0,N) | RetourGarantie (0,1) |
 
 ---
 
@@ -422,11 +474,18 @@ La relation directe Fournisseur–Produit est supprimée. Elle est déduite des 
 - Une vente validée ne peut pas être modifiée ou supprimée.
 - Une vente annulée conserve ses lignes et ses informations historiques.
 - Seul un Admin ou un Gérant peut annuler une vente.
+- Une fiche client est obligatoire si la vente contient un produit sous garantie ou si le total TTC après remise est supérieur ou égal à 1 000 DH.
+- Un produit désactivé ou en quantité insuffisante ne peut pas être vendu.
+- Le stock est revérifié dans la transaction SQL au moment de la validation.
+- La vente, ses lignes, les mouvements, les stocks, le paiement et la facture sont enregistrés dans une même transaction.
+- L'annulation d'une vente passe la facture à « Annulée ».
 - L'annulation génère les mouvements de stock inverses.
 
 ## 4.4. Achats
 
 - Une commande peut être reçue partiellement.
+- Une commande ne peut être créée qu'auprès d'un fournisseur actif.
+- Une commande ne peut plus être annulée après le début de sa réception.
 - La quantité reçue cumulée ne dépasse jamais la quantité commandée.
 - La clôture partielle conserve la quantité réellement reçue.
 - Après clôture, aucune nouvelle réception n'est autorisée.
@@ -449,6 +508,8 @@ La relation directe Fournisseur–Produit est supprimée. Elle est déduite des 
 - L'échange concerne le même produit.
 - Aucun remboursement ni échange partiel n'est autorisé.
 - Le produit retourné entre dans le stock défectueux.
+- La garantie ne doit pas être expirée à la date de la demande.
+- Un produit défectueux reste enregistré jusqu'à sa réparation ou son traitement.
 - Le produit de remplacement sort du stock disponible.
 - Si le stock disponible est insuffisant, le retour reste en attente.
 
@@ -457,13 +518,16 @@ La relation directe Fournisseur–Produit est supprimée. Elle est déduite des 
 - Une remise est comprise entre 0 et 5 %.
 - Une remise positive exige un demandeur, un approbateur autorisé et une date d'approbation.
 - Les champs d'approbation sont `NULL` en l'absence de remise.
-- Seul un Admin ou un Gérant peut approuver une remise.
+- Seul le Gérant peut approuver une remise.
+- La remise est demandée par le Caissier.
 
 ## 4.8. Conservation historique
 
 - Les prix et la durée de garantie sont conservés dans les lignes de vente.
 - Le prix d'achat convenu est conservé dans les lignes d'achat.
-- Les factures conservent leur numéro et leur date.
+- Les lignes de vente conservent la référence, le nom, les prix et les montants.
+- Les factures conservent leur numéro, leur date et les informations du client.
+- Les achats conservent le nom du fournisseur et des produits.
 - Les mouvements conservent les quantités avant et après.
 - Un produit utilisé dans une opération historique ne peut pas être supprimé physiquement : il doit être désactivé.
 
@@ -473,7 +537,7 @@ La relation directe Fournisseur–Produit est supprimée. Elle est déduite des 
 
 ## 5.1. Comptes et utilisateurs
 
-- Après trois tentatives de connexion échouées, le compte est bloqué.
+- Après trois tentatives de connexion consécutives échouées, le compte est bloqué. Une connexion réussie remet le compteur à zéro.
 - Le déblocage nécessite une intervention de l'Admin.
 - Un compte désactivé est distinct d'un compte bloqué.
 - Les changements d'état sont historisés.
@@ -491,7 +555,7 @@ Le Gérant peut accorder une remise maximale de 5 % sur le prix standard TTC.
 
 ## 5.3. Alertes de stock
 
-Une alerte est déclenchée lorsque le stock disponible devient inférieur au seuil d'alerte du produit.
+Une alerte est déclenchée lorsque le stock disponible est strictement inférieur à 10 unités.
 
 Un stock égal à zéro ne désactive pas automatiquement le produit.
 
@@ -540,10 +604,15 @@ Les règles suivantes nécessiteront une attention particulière :
 
 ---
 
-# 8. État du document
+# 8. Points à préciser
 
-Ce document constitue la base consolidée du MCD V1.
+- Peut-on annuler une vente qui a déjà fait l'objet d'un retour sous garantie ?
+- Les règles de réparation ou de traitement des produits défectueux.
+- La politique d'arrondi des montants HT, TVA et TTC.
+- La confirmation du taux de TVA de 20 %.
 
-Les entités, attributs, associations, cardinalités et principales règles métier ont été examinés et validés progressivement.
+---
 
-La prochaine étape est la vérification technique finale, puis la transformation du modèle conceptuel en MLD relationnel avant la création des tables SQL Server.
+# 9. État du document
+
+Version 1.1 : MCD mis en cohérence avec les règles métier. À relire avant la transformation en MLD.
