@@ -70,6 +70,16 @@ La V1 sera une application mono-magasin et mono-caisse.
 | DateCreation | Obligatoire |
 | EtatRole | Actif / Désactivé |
 
+## 2.4 bis. Permission
+
+| Attribut | Contraintes |
+|---|---|
+| PermissionId | Identifiant |
+| CodePermission | Obligatoire, unique (ex. VENTE_ANNULER) |
+| Description | Facultatif |
+
+`RolePermissions` n'est pas une entité du MCD : c'est l'association « Accorder » entre Role et Permission, qui devient une table au MLD.
+
 ## 2.5. HistoriqueRoleUtilisateur
 
 | Attribut | Contraintes |
@@ -240,7 +250,7 @@ Statuts autorisés :
 - Commandée
 - Partiellement reçue
 - Réceptionnée
-- ClôturéePartiellement
+- Clôturée partiellement
 - Annulée
 
 ## 2.14. LigneAchat
@@ -361,6 +371,20 @@ Statuts :
 
 ---
 
+## 2.21. Parametre
+
+| Attribut | Contraintes |
+|---|---|
+| ParametreId | Identifiant |
+| CodeParametre | Obligatoire, unique (ex. TAUX_TVA) |
+| Valeur | Obligatoire, DECIMAL, supérieure ou égale à 0 |
+| DateModification | Obligatoire |
+| UtilisateurId | Auteur de la dernière modification |
+
+Valeur initiale : `TAUX_TVA` = 20 %. Seul l'Administrateur peut la modifier. Un changement de taux ne modifie pas les ventes passées.
+
+---
+
 # 3. Dictionnaire des associations et cardinalités
 
 Les cardinalités sont indiquées sous la forme (min,max).
@@ -372,6 +396,8 @@ Les cardinalités sont indiquées sous la forme (min,max).
 | Spécialisation Client | Personne (0,1) | Client (1,1) |
 | Spécialisation Utilisateur | Personne (0,1) | Utilisateur (1,1) |
 | Attribution du rôle | Role (0,N) | Utilisateur (1,1) |
+| Accorder (RolePermissions) | Role (0,N) | Permission (0,N) |
+| Modifier un paramètre | Utilisateur (0,N) | Parametre (1,1) |
 | Création d'un compte | Utilisateur créateur (0,N) | Utilisateur créé (0,1) |
 | Création d'une fiche client | Utilisateur (0,N) | Client (1,1) |
 
@@ -455,6 +481,9 @@ La relation directe Fournisseur–Produit est supprimée. Elle est déduite des 
 - `Personne.Email` : unique lorsqu'il est renseigné.
 - `Utilisateur.NomUtilisateur` : unique.
 - `Role.NomRole` : unique.
+- `Permission.CodePermission` : unique.
+- `Parametre.CodeParametre` : unique.
+- Le couple (`RoleId`, `PermissionId`) est unique dans `RolePermissions`.
 - `Produit.ReferenceProduit` : unique.
 - `Categorie.NomCategorie` : unique.
 - `Facture.NumeroFacture` : unique.
@@ -479,6 +508,7 @@ La relation directe Fournisseur–Produit est supprimée. Elle est déduite des 
 - Le stock est revérifié dans la transaction SQL au moment de la validation.
 - La vente, ses lignes, les mouvements, les stocks, le paiement et la facture sont enregistrés dans une même transaction.
 - L'annulation d'une vente passe la facture à « Annulée ».
+- Une vente ayant fait l'objet d'un retour sous garantie ne peut pas être annulée.
 - L'annulation génère les mouvements de stock inverses.
 
 ## 4.4. Achats
@@ -547,7 +577,7 @@ La relation directe Fournisseur–Produit est supprimée. Elle est déduite des 
 
 Prix de vente standard TTC :
 
-`PrixAchatHT × 1,20 × 1,20`
+`PrixAchatHT × 1,20 × (1 + TauxTVA)`, avec le taux lu dans `Parametre`
 
 Exemple : 100 DH HT donnent 144 DH TTC.
 
@@ -606,7 +636,6 @@ Les règles suivantes nécessiteront une attention particulière :
 
 # 8. Points à préciser
 
-- Peut-on annuler une vente qui a déjà fait l'objet d'un retour sous garantie ?
 - Les règles de réparation ou de traitement des produits défectueux.
 - La politique d'arrondi des montants HT, TVA et TTC.
 - La confirmation du taux de TVA de 20 %.

@@ -71,6 +71,7 @@ La première version du système comprendra les modules suivants :
 | Ventes | Gestion du panier, validation, historique et annulation logique des ventes validées par les utilisateurs autorisés. |
 | Paiements | Gestion des paiements en espèces et par carte bancaire. |
 | Factures et clients | Gestion des clients et génération des factures. |
+| Retours sous garantie | Échange du même produit, stock défectueux et suivi des demandes en attente. |
 | Tableau de bord et rapports | Suivi du chiffre d'affaires, des ventes et du stock. |
 
 ## 6. Fonctionnalités exclues de la V1
@@ -123,12 +124,27 @@ Les décisions suivantes définissent les conditions initiales du projet :
 | Prix de vente HT standard | Prix d'achat HT majoré de 20 % |
 | Prix de vente TTC standard | Prix de vente HT + TVA |
 | TVA initiale | 20 %, hypothèse à confirmer |
-| Remise maximale | 5 % sur le prix de vente TTC standard |
+| Remise maximale | 5 % sur le prix de vente TTC standard, autorisée par le Gérant |
 | Annulation des ventes | Annulation logique uniquement, autorisée au Gérant et à l'Administrateur, avec conservation de l'historique et enregistrement des opérations inverses nécessaires. |
-| Suppression des produits | Désactivation logique si nécessaire |
+| Suppression des produits | Désactivation logique uniquement, jamais de suppression physique |
 | Suppression des catégories | Désactivation logique |
 | Suppression des fournisseurs | Désactivation logique |
 | Réception des achats | Réception complète ou partielle autorisée ; seules les quantités effectivement reçues augmentent le stock. |
+| Alerte de stock | Stock disponible strictement inférieur à 10 unités |
+| Fiche client | Obligatoire si un produit est sous garantie ou si le total TTC après remise atteint 1 000 DH |
+| Retours sous garantie | Échange du même produit uniquement, sans remboursement |
+
+### Utilisateurs de l'application
+
+| Rôle | Utilisation principale |
+|---|---|
+| Administrateur | Toutes les fonctionnalités, dont les comptes et les rôles. |
+| Gérant | Produits, fournisseurs, stock, achats, ventes, retours, annulations et rapports. |
+| Caissier | Ventes, encaissement, consultation du stock et des factures. |
+
+### Planning
+
+La V1 est planifiée sur 45 jours, à raison de 2 à 3 heures de travail concentré par jour.
 
 ## 9. Évolutivité du projet
 

@@ -59,6 +59,9 @@ Une catégorie désactivée ne peut plus être proposée lors de la création
 ou de la modification d'un produit. Elle peut être réactivée
 ultérieurement.
 
+La désactivation est refusée tant que la catégorie contient des produits
+actifs.
+
 ## 3. Gestion des fournisseurs
 
 ### RM-007 --- Conservation des fournisseurs
@@ -173,6 +176,13 @@ Dès qu'une réception a commencé, la commande ne peut plus être annulée.
 
 Toute quantité déjà réceptionnée doit rester dans l'historique des
 mouvements de stock.
+
+### RM-057 --- Clôture partielle d'une commande
+
+Une commande partiellement reçue peut être clôturée. Son statut devient
+« Clôturée partiellement ». Les quantités reçues sont conservées et
+aucune nouvelle réception n'est autorisée. L'utilisateur et la date de la
+clôture sont enregistrés.
 
 ## 6. Gestion des ventes
 
@@ -465,6 +475,16 @@ tant qu'il est dans le stock défectueux.
 
 Le transfert doit générer un mouvement de stock traçable.
 
+### RM-058 --- Annulation après un retour sous garantie
+
+Une vente ayant fait l'objet d'un retour sous garantie ne peut pas être
+annulée.
+
+### RM-059 --- Quantité retournée
+
+La quantité totale retournée pour une ligne de vente ne dépasse pas la
+quantité vendue.
+
 ## 11. Gestion des accès
 
 ### RM-036 --- Respect des rôles
@@ -529,8 +549,6 @@ responsable ainsi que la date et l'heure de son exécution.
 -   Les règles détaillées de réparation ou de traitement final des
     produits défectueux seront précisées avant le développement de cette
     fonctionnalité.
--   Le traitement du reliquat d'une commande partiellement réceptionnée
-    sera défini avant le développement du module des achats.
 -   La procédure décrite ici concerne les retours sous garantie. Les
     éventuels retours hors garantie ne sont pas définis dans cette
     version.
