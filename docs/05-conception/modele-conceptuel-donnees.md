@@ -43,7 +43,7 @@ La V1 sera une application mono-magasin et mono-caisse.
 |---|---|
 | PersonneId | Identifiant partagé avec Personne |
 
-`PersonneId` est simultanément la clé primaire et une clé étrangère vers `Personne`.
+`Client` est une spécialisation de `Personne` et partage son identifiant.
 
 ## 2.3. Utilisateur
 
@@ -58,7 +58,6 @@ La V1 sera une application mono-magasin et mono-caisse.
 | DerniereConnexion | Facultatif |
 | DateBlocage | Facultatif |
 | DateModificationMotDePasse | Facultatif |
-| RoleId | Référence vers Role |
 
 ## 2.4. Role
 
@@ -87,10 +86,6 @@ La V1 sera une application mono-magasin et mono-caisse.
 | HistoriqueRoleId | Identifiant |
 | DateChangement | Obligatoire |
 | Motif | Facultatif |
-| UtilisateurId | Utilisateur concerné |
-| AncienRoleId | Ancien rôle |
-| NouveauRoleId | Nouveau rôle |
-| ResponsableId | Administrateur responsable |
 
 L'ancien rôle doit être différent du nouveau rôle.
 
@@ -103,10 +98,8 @@ L'ancien rôle doit être différent du nouveau rôle.
 | NouvelEtat | Obligatoire |
 | DateChangement | Obligatoire |
 | Motif | Facultatif |
-| UtilisateurId | Utilisateur concerné |
-| ResponsableId | Utilisateur responsable |
 
-Chaque changement d'état du compte doit être enregistré.
+Chaque changement d'état du compte doit être enregistré. Un changement automatique (blocage après 3 échecs) n'a pas de responsable.
 
 ## 2.7. HistoriqueConnexion
 
@@ -115,7 +108,6 @@ Chaque changement d'état du compte doit être enregistré.
 | HistoriqueConnexionId | Identifiant |
 | DateTentative | Obligatoire |
 | Resultat | Réussie / Échouée |
-| UtilisateurId | Facultatif |
 
 `AdresseIP` est reportée à la V2.
 
@@ -135,10 +127,7 @@ Une tentative avec un nom d'utilisateur inexistant peut être enregistrée sans 
 | QuantiteDefectueuse | Supérieure ou égale à 0 |
 | DureeGarantieMois | NULL (sans garantie) ou entier strictement positif |
 | Etat | Actif / Désactivé |
-| CategoryId | Référence vers Categorie |
-| UtilisateurId | Créateur du produit |
 | DateDesactivation | Renseignée si le produit est désactivé |
-| DesactiveParUtilisateurId | Renseigné si le produit est désactivé |
 | MotifDesactivation | Renseigné si le produit est désactivé |
 
 Les trois champs de désactivation sont `NULL` pour un produit actif. La référence n'est pas modifiable après la création.
@@ -152,8 +141,6 @@ Les trois champs de désactivation sont `NULL` pour un produit actif. La référ
 | ChampModifie | Obligatoire |
 | AncienneValeur | Facultatif |
 | NouvelleValeur | Facultatif |
-| ProductId | Référence vers Produit |
-| UtilisateurId | Auteur de la modification |
 
 Chaque modification, désactivation ou réactivation d'un produit est enregistrée.
 
@@ -179,7 +166,6 @@ Une catégorie ne peut être désactivée tant qu'elle contient des produits act
 | Adresse | Facultatif |
 | DateCreation | Obligatoire |
 | Etat | Actif / Désactivé |
-| UtilisateurId | Créateur du fournisseur |
 
 La désactivation est refusée tant qu'une commande est « En préparation », « Commandée » ou « Partiellement reçue ». Un fournisseur désactivé ne peut pas recevoir de nouvelle commande.
 
@@ -194,10 +180,7 @@ La désactivation est refusée tant qu'une commande est « En préparation », �
 | TotalTTC | Obligatoire |
 | StatutVente | Validée / Annulée |
 | DateAnnulation | Facultatif |
-| AnnuleeParUtilisateurId | Facultatif |
 | MotifAnnulation | Facultatif |
-| UtilisateurId | Utilisateur responsable de la vente |
-| ClientId | Facultatif |
 
 Une vente anonyme est autorisée, sauf dans les cas où une fiche client est obligatoire selon les règles métier.
 
@@ -218,11 +201,7 @@ Une vente anonyme est autorisée, sauf dans les cas où une fiche client est obl
 | MontantTVA | Montant de la ligne après remise |
 | MontantTTC | Montant de la ligne après remise |
 | DureeGarantieMois | Copie historique ; NULL ou strictement positive |
-| DemandeurRemiseId | Facultatif |
-| ApprobateurRemiseId | Facultatif |
 | DateApprobationRemise | Facultatif |
-| SaleId | Référence vers Vente |
-| ProductId | Référence vers Produit |
 
 Les trois champs d'approbation sont obligatoires si la remise est positive et `NULL` si elle est égale à zéro.
 
@@ -237,12 +216,8 @@ Les trois champs d'approbation sont obligatoires si la remise est positive et `N
 | Statut | Obligatoire |
 | TotalHT | Total initial commandé |
 | DateCloture | Facultatif |
-| ClotureParUtilisateurId | Facultatif |
 | DateAnnulation | Renseignée si la commande est annulée |
-| AnnuleeParUtilisateurId | Renseigné si la commande est annulée |
 | MotifAnnulation | Renseigné si la commande est annulée |
-| SupplierId | Référence vers Fournisseur |
-| UtilisateurId | Créateur de l'achat |
 
 Statuts autorisés :
 
@@ -262,8 +237,6 @@ Statuts autorisés :
 | NomProduit | Copie historique, obligatoire |
 | QuantiteCommandee | Strictement positive |
 | PrixUnitaireAchatHT | Prix convenu |
-| PurchaseId | Référence vers Achat |
-| ProductId | Référence vers Produit |
 
 ## 2.15. ReceptionAchat
 
@@ -273,8 +246,6 @@ Statuts autorisés :
 | DateReception | Obligatoire |
 | NumeroBonLivraison | Facultatif |
 | Commentaire | Facultatif |
-| PurchaseId | Référence vers Achat |
-| UtilisateurId | Utilisateur réceptionnaire |
 
 ## 2.16. LigneReception
 
@@ -282,8 +253,6 @@ Statuts autorisés :
 |---|---|
 | ReceptionLineId | Identifiant |
 | QuantiteRecue | Strictement positive |
-| ReceptionId | Référence vers ReceptionAchat |
-| PurchaseLineId | Référence vers LigneAchat |
 
 La quantité totale reçue ne peut jamais dépasser la quantité commandée.
 
@@ -296,8 +265,6 @@ La quantité totale reçue ne peut jamais dépasser la quantité commandée.
 | MontantPaye | Strictement positif |
 | ModePaiement | Espèces / Carte |
 | MontantRecu | Facultatif selon le mode |
-| UtilisateurId | Utilisateur responsable de l'encaissement |
-| SaleId | Référence vers Vente |
 
 `MontantRecu` est obligatoire pour les paiements en espèces et `NULL` pour les paiements par carte.
 
@@ -308,8 +275,6 @@ La quantité totale reçue ne peut jamais dépasser la quantité commandée.
 | InvoiceId | Identifiant |
 | NumeroFacture | Obligatoire, unique |
 | DateFacture | Obligatoire |
-| SaleId | Référence vers Vente |
-| ClientId | Facultatif |
 | StatutFacture | Émise / Annulée |
 | NomClient | Copie historique |
 | PrenomClient | Copie historique |
@@ -333,11 +298,6 @@ Chaque vente possède une facture unique.
 | QuantiteApres | Obligatoire |
 | Motif | Obligatoire |
 | OrigineMouvement | Obligatoire |
-| ProductId | Référence vers Produit |
-| UtilisateurId | Responsable |
-| SaleId | Facultatif |
-| ReceptionId | Facultatif |
-| WarrantyReturnId | Facultatif |
 
 Origines autorisées :
 
@@ -360,9 +320,8 @@ Une seule référence d'origine peut être renseignée, sauf pour un ajustement 
 | StatutRetour | Obligatoire |
 | DateEchange | Facultatif |
 | Commentaire | Facultatif |
-| SaleLineId | Référence vers LigneVente |
-| UtilisateurId | Gérant ou Administrateur ayant autorisé le retour |
-| EchangeParUtilisateurId | Renseigné lorsque l'échange est effectué |
+
+Le retour est autorisé par un Gérant ou un Administrateur.
 
 Statuts :
 
@@ -379,7 +338,6 @@ Statuts :
 | CodeParametre | Obligatoire, unique (ex. TAUX_TVA) |
 | Valeur | Obligatoire, DECIMAL, supérieure ou égale à 0 |
 | DateModification | Obligatoire |
-| UtilisateurId | Auteur de la dernière modification |
 
 Valeur initiale : `TAUX_TVA` = 20 %. Seul l'Administrateur peut la modifier. Un changement de taux ne modifie pas les ventes passées.
 
@@ -412,7 +370,7 @@ Une personne peut être à la fois client et utilisateur.
 | Nouveau rôle | Role (0,N) | HistoriqueRoleUtilisateur (1,1) |
 | Administrateur responsable | Utilisateur (0,N) | HistoriqueRoleUtilisateur (1,1) |
 | Historique d'état du compte | Utilisateur (0,N) | HistoriqueEtatCompte (1,1) |
-| Responsable du changement d'état | Utilisateur (0,N) | HistoriqueEtatCompte (1,1) |
+| Responsable du changement d'état | Utilisateur (0,N) | HistoriqueEtatCompte (0,1) |
 | Historique de connexion | Utilisateur (0,N) | HistoriqueConnexion (0,1) |
 
 ## 3.3. Produits et fournisseurs
@@ -510,6 +468,7 @@ La relation directe Fournisseur–Produit est supprimée. Elle est déduite des 
 - L'annulation d'une vente passe la facture à « Annulée ».
 - Une vente ayant fait l'objet d'un retour sous garantie ne peut pas être annulée.
 - L'annulation génère les mouvements de stock inverses.
+- L'annulation d'une vente entraîne le remboursement intégral du client, par le même moyen de paiement. Les ventes annulées sont exclues du chiffre d'affaires et du total de caisse.
 
 ## 4.4. Achats
 
@@ -583,6 +542,8 @@ Exemple : 100 DH HT donnent 144 DH TTC.
 
 Le Gérant peut accorder une remise maximale de 5 % sur le prix standard TTC.
 
+Arrondi : Les montants sont arrondis à 2 décimales à chaque ligne (MidpointRounding.AwayFromZero) : MontantRemiseTTC puis MontantTTC, ensuite MontantHT = MontantTTC ÷ (1 + TauxTVA), et MontantTVA = MontantTTC − MontantHT. Les totaux sont la somme des lignes.
+
 ## 5.3. Alertes de stock
 
 Une alerte est déclenchée lorsque le stock disponible est strictement inférieur à 10 unités.
@@ -601,6 +562,8 @@ Un stock égal à zéro ne désactive pas automatiquement le produit.
 Une catégorie ne peut être désactivée tant qu'elle contient des produits actifs.
 
 Les produits doivent être déplacés vers une autre catégorie ou désactivés au préalable.
+
+Un produit ne peut être réactivé que si sa catégorie est active.
 
 ---
 
@@ -637,7 +600,6 @@ Les règles suivantes nécessiteront une attention particulière :
 # 8. Points à préciser
 
 - Les règles de réparation ou de traitement des produits défectueux.
-- La politique d'arrondi des montants HT, TVA et TTC.
 - La confirmation du taux de TVA de 20 %.
 
 ---

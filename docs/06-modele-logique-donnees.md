@@ -170,6 +170,8 @@ CHECK (StatutFacture IN (N'Émise', N'Annulée'))
 - MontantPaye est égal au TotalTTC de la vente.
 - L'approbateur d'une remise est un Gérant.
 - Vente.ClientId et Facture.ClientId sont identiques.
+- Les ventes annulées sont remboursées et exclues du chiffre d'affaires et du total de caisse.
+- Les montants sont arrondis à 2 décimales à chaque ligne (MidpointRounding.AwayFromZero) : MontantRemiseTTC puis MontantTTC, ensuite MontantHT = MontantTTC ÷ (1 + TauxTVA), et MontantTVA = MontantTTC − MontantHT. Les totaux sont la somme des lignes.
 
 ## Bloc 4 — Achats et réceptions
 
@@ -234,7 +236,9 @@ CHECK (QuantiteRecue > 0)
 
 **HistoriqueRoleUtilisateur** (HistoriqueRoleId PK, DateChangement NOT NULL, Motif NULL, UtilisateurId FK → Utilisateur NOT NULL, AncienRoleId FK → Role NOT NULL, NouveauRoleId FK → Role NOT NULL, ResponsableId FK → Utilisateur NOT NULL)
 
-**HistoriqueEtatCompte** (HistoriqueEtatId PK, AncienEtat NOT NULL, NouvelEtat NOT NULL, DateChangement NOT NULL, Motif NULL, UtilisateurId FK → Utilisateur NOT NULL, ResponsableId FK → Utilisateur NOT NULL)
+**HistoriqueEtatCompte** (HistoriqueEtatId PK, AncienEtat NOT NULL, NouvelEtat NOT NULL, DateChangement NOT NULL, Motif NULL, UtilisateurId FK → Utilisateur NOT NULL, ResponsableId FK → Utilisateur NULL)
+
+ResponsableId est NULL pour un changement automatique (blocage après 3 échecs).
 
 **HistoriqueConnexion** (HistoriqueConnexionId PK, DateTentative NOT NULL, Resultat NOT NULL, UtilisateurId FK → Utilisateur NULL)
 
@@ -295,6 +299,7 @@ CHECK (Valeur >= 0)
 - Le retour concerne une vente avec un client et une garantie non expirée.
 - La mise à jour du stock et le mouvement sont enregistrés ensemble.
 - Une vente ayant un retour ne peut pas être annulée.
+- Un produit ne peut être réactivé que si sa catégorie est active.
 
 ## Types à définir au MPD
 

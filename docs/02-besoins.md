@@ -119,6 +119,7 @@ En tant qu'Administrateur ou Gérant, je veux désactiver un produit afin d'emp�
 - Conservation de sa fiche et de son historique.
 - Enregistrement de l'utilisateur, de la date et du motif de désactivation.
 - Un produit désactivé peut être réactivé par un utilisateur autorisé.
+- Un produit ne peut être réactivé que si sa catégorie est active.
 - Un produit en rupture de stock reste actif et peut être réapprovisionné.
 
 #### US07 : Consultation des produits
@@ -234,6 +235,7 @@ En tant que Caissier, je veux enregistrer les ventes afin de commercialiser les 
 - Une vente validée ne peut pas être supprimée physiquement ni modifiée directement.
 - Seul le Gérant ou l'Administrateur peut annuler logiquement une vente validée.
 - L'annulation doit conserver une trace et enregistrer les opérations inverses nécessaires sur le stock.
+- L'annulation d'une vente entraîne le remboursement intégral du client, par le même moyen de paiement. Les ventes annulées sont exclues du chiffre d'affaires et du total de caisse.
 - Vérification définitive du stock au moment de la validation, dans une transaction SQL.
 - Une vente ayant fait l'objet d'un retour sous garantie ne peut pas être annulée.
 
@@ -305,6 +307,7 @@ En tant que Gérant, je veux consulter un tableau de bord afin de suivre l'activ
 **Critères d'acceptation :**
 
 - Affichage du chiffre d'affaires.
+- Les ventes annulées sont exclues des indicateurs de ventes.
 - Affichage du nombre de ventes effectuées par jour.
 - Affichage des produits les plus vendus.
 - Affichage des produits en rupture de stock.
