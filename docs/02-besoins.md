@@ -149,6 +149,8 @@ En tant qu'Administrateur ou Gérant, je veux gérer les catégories afin d'orga
 - Une catégorie désactivée n'est plus proposée lors de la création d'un produit.
 - Une catégorie désactivée n'est pas proposée lors de la modification d'un produit.
 - La désactivation est refusée tant que la catégorie contient des produits actifs.
+- Chaque création, modification, désactivation ou réactivation d'une catégorie est enregistrée avec son auteur et sa date.
+- La désactivation enregistre un motif.
 
 ### Module 3 : Gestion des fournisseurs
 

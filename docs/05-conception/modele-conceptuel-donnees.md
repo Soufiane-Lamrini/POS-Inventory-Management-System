@@ -152,6 +152,20 @@ Chaque modification, désactivation ou réactivation d'un produit est enregistr�
 | NomCategorie | Obligatoire, unique |
 | DateCreation | Obligatoire |
 | Etat | Actif / Désactivé |
+| DateDesactivation | Renseigné si la catégorie est désactivée |
+| MotifDesactivation | Renseigné si la catégorie est désactivée |
+
+Chaque création, modification, désactivation ou réactivation d'une catégorie est enregistrée avec son auteur et sa date.
+
+## 2.9 bis. HistoriqueCategorie
+
+| Attribut | Contraintes |
+|---|---|
+| HistoriqueCategorieId | Identifiant |
+| DateModification | Obligatoire |
+| ChampModifie | Obligatoire |
+| AncienneValeur | Facultatif |
+| NouvelleValeur | Facultatif |
 
 Une catégorie ne peut être désactivée tant qu'elle contient des produits actifs.
 
@@ -379,6 +393,10 @@ Une personne peut être à la fois client et utilisateur.
 |---|---|---|
 | Appartenance à une catégorie | Categorie (0,N) | Produit (1,1) |
 | Création d'un produit | Utilisateur (0,N) | Produit (1,1) |
+| Création d'une catégorie | Utilisateur (0,N) | Categorie (1,1) |
+| Désactivation d'une catégorie | Utilisateur (0,N) | Categorie (0,1) |
+| Historique d'une catégorie | Categorie (0,N) | HistoriqueCategorie (1,1) |
+| Auteur d'une modification de catégorie | Utilisateur (0,N) | HistoriqueCategorie (1,1) |
 | Création d'un fournisseur | Utilisateur (0,N) | Fournisseur (1,1) |
 | Catégories fournies | Fournisseur (0,N) | Categorie (0,N) |
 | Historique d'un produit | Produit (0,N) | HistoriqueProduit (1,1) |
@@ -395,11 +413,15 @@ La relation directe Fournisseur–Produit est supprimée. Elle est déduite des 
 | Vente d'un client | Client (0,N) | Vente (0,1) |
 | Contenir des lignes | Vente (1,N) | LigneVente (1,1) |
 | Concerner un produit | Produit (0,N) | LigneVente (1,1) |
-| Générer une facture | Vente (1,1) | Facture (1,1) |
+| Générer une facture | Vente (0,1) | Facture (1,1) |
 | Facture d'un client | Client (0,N) | Facture (0,1) |
-| Avoir un paiement | Vente (1,1) | Paiement (1,1) |
+| Avoir un paiement | Vente (0,1) | Paiement (1,1) |
 | Encaisser un paiement | Utilisateur (0,N) | Paiement (1,1) |
 | Annuler une vente | Utilisateur (0,N) | Vente (0,1) |
+| Demander une remise | Utilisateur (0,N) | LigneVente (0,1) |
+| Approuver une remise | Utilisateur (0,N) | LigneVente (0,1) |
+
+Toute vente validée possède un paiement et une facture, enregistrés dans la même transaction.
 
 ## 3.5. Achats et réceptions
 

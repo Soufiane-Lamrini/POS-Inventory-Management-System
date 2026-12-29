@@ -71,6 +71,22 @@ Source : MLD V1. PK = clé primaire, FK = clé étrangère. Les longueurs sont d
 | NomCategorie | Nom de la catégorie | NVARCHAR(100) | NOT NULL, unique | — |
 | DateCreation | Date de création | DATETIME2 | NOT NULL | — |
 | Etat | État de la catégorie | NVARCHAR(20) | NOT NULL | — |
+| UtilisateurId | Créateur de la catégorie | INT | FK → Utilisateur, NOT NULL | — |
+| DateDesactivation | Date de désactivation | DATETIME2 | NULL | NULL si active |
+| DesactiveParUtilisateurId | Auteur de la désactivation | INT | FK → Utilisateur, NULL | NULL si active |
+| MotifDesactivation | Motif de désactivation | NVARCHAR(250) | NULL | NULL si active |
+
+## HistoriqueCategorie
+
+| Code | Désignation | Type | Contraintes | Règle |
+|---|---|---|---|---|
+| HistoriqueCategorieId | Identifiant de l'historique | INT IDENTITY | PK | — |
+| DateModification | Date de la modification | DATETIME2 | NOT NULL | — |
+| ChampModifie | Champ modifié | NVARCHAR(50) | NOT NULL | — |
+| AncienneValeur | Valeur avant | NVARCHAR(500) | NULL | — |
+| NouvelleValeur | Valeur après | NVARCHAR(500) | NULL | — |
+| CategoryId | Catégorie modifiée | INT | FK → Categorie, NOT NULL | — |
+| UtilisateurId | Auteur de la modification | INT | FK → Utilisateur, NOT NULL | — |
 
 ## Produit
 

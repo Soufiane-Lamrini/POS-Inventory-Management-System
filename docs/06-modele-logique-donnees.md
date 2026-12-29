@@ -54,7 +54,9 @@ Ce cas est contrôlé par la BLL.
 
 ## Bloc 2 — Produits, catégories et fournisseurs
 
-**Categorie** (CategoryId PK, NomCategorie NOT NULL, DateCreation NOT NULL, Etat NOT NULL)
+**Categorie** (CategoryId PK, NomCategorie NOT NULL, DateCreation NOT NULL, Etat NOT NULL, UtilisateurId FK → Utilisateur NOT NULL, DateDesactivation NULL, DesactiveParUtilisateurId FK → Utilisateur NULL, MotifDesactivation NULL)
+
+**HistoriqueCategorie** (HistoriqueCategorieId PK, DateModification NOT NULL, ChampModifie NOT NULL, AncienneValeur NULL, NouvelleValeur NULL, CategoryId FK → Categorie NOT NULL, UtilisateurId FK → Utilisateur NOT NULL)
 
 **Produit** (ProductId PK, ReferenceProduit NOT NULL, NomProduit NOT NULL, Description NULL, PrixAchatHT NOT NULL, PrixVenteHT NOT NULL, QuantiteEnStock NOT NULL, QuantiteDefectueuse NOT NULL, DureeGarantieMois NULL, Etat NOT NULL, CategoryId FK → Categorie NOT NULL, UtilisateurId FK → Utilisateur NOT NULL, DateDesactivation NULL, DesactiveParUtilisateurId FK → Utilisateur NULL, MotifDesactivation NULL)
 
@@ -75,6 +77,19 @@ Clé primaire composée : (SupplierId, CategoryId)
 ```sql
 -- Categorie, Produit et Fournisseur
 CHECK (Etat IN (N'Actif', N'Désactivé'))
+
+-- Categorie
+CHECK (
+    (Etat = N'Actif'
+        AND DateDesactivation IS NULL
+        AND DesactiveParUtilisateurId IS NULL
+        AND MotifDesactivation IS NULL)
+    OR
+    (Etat = N'Désactivé'
+        AND DateDesactivation IS NOT NULL
+        AND DesactiveParUtilisateurId IS NOT NULL
+        AND MotifDesactivation IS NOT NULL)
+)
 
 -- Produit
 CHECK (PrixAchatHT > 0)
